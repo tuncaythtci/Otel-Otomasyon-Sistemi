@@ -1,0 +1,26 @@
+@model PROJEOTELOTOMASYON.Models.OdaModel
+
+<div class="container mt-4">
+    <div class="card shadow">
+        <div class="card-header bg-primary text-white">
+            <h4>Ragner Hotel - Hızlı Oda Kaydı</h4>
+        </div>
+        <div class="card-body">
+            <form asp-action="OdaKaydet" asp-controller="Home" method="post">
+                <div class="mb-3">
+                    <label class="form-label">Müşteri Adı Soyadı</label>
+                    <input type="text" name="musteriAd" class="form-control" placeholder="Örn: Kadir Abi" required />
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Oda Numarası</label>
+                    <input type="text" name="odaNumarasi" class="form-control" placeholder="Örn: 101" required />
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Giriş Tarihi</label>
+                    <input type="date" name="tarih" class="form-control" required />
+                </div>
+                <button type="submit" class="btn btn-success w-100">Firebase'e Kaydet</button>
+            </form>
+        </div>
+    </div>
+</div>

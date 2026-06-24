@@ -1,0 +1,118 @@
+@{
+    Layout = "_Layout";
+    var tip = Context.Request.Query["tip"].ToString().ToLower();
+
+    string baslik = "Standart Oda";
+    string fiyat = "1.500 ₺ / gece";
+    int baslangicNo = 101;
+
+    if (tip == "luks") { baslik = "Lüks Oda"; fiyat = "2.500 ₺ / gece"; baslangicNo = 201; }
+    else if (tip == "premium") { baslik = "Premium Oda"; fiyat = "4.000 ₺ / gece"; baslangicNo = 301; }
+
+    var odalar = ViewBag.Odalar as Dictionary<string, RagnerHotel.Controllers.OdaBilgi>
+                 ?? new Dictionary<string, RagnerHotel.Controllers.OdaBilgi>();
+}
+
+@functions {
+    string OdaRenk(string odaNo, Dictionary<string, RagnerHotel.Controllers.OdaBilgi> odalar)
+    {
+        if (odalar.ContainsKey(odaNo))
+        {
+            var d = odalar[odaNo].Durum;
+            if (d == "Dolu") return "bg-danger";
+            if (d == "Rezerve") return "bg-warning";
+        }
+        return "bg-success";
+    }
+    bool OdaDolu(string odaNo, Dictionary<string, RagnerHotel.Controllers.OdaBilgi> odalar)
+    {
+        if (odalar.ContainsKey(odaNo))
+            return odalar[odaNo].Durum == "Dolu" || odalar[odaNo].Durum == "Rezerve";
+        return false;
+    }
+}
+
+<div class="container mt-4">
+    <div class="row mb-5">
+        <div class="col-md-7">
+            <img src="https://images.unsplash.com/photo-1542314831-068cd1dbfeeb?auto=format&fit=crop&w=800" class="img-fluid rounded-4 shadow-lg" alt="Oda">
+        </div>
+        <div class="col-md-5">
+            <div class="card border-0 shadow-sm p-4 h-100">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <h2 class="text-danger fw-bold mb-0">@baslik</h2>
+                    <span class="badge bg-danger fs-6 px-3 py-2">@fiyat</span>
+                </div>
+                <hr>
+                @{
+                    int doluSayisi = 0;
+                    for (int k = baslangicNo; k < baslangicNo + 10; k++)
+                        if (OdaDolu(k.ToString(), odalar)) doluSayisi++;
+                    int dolulukYuzde = doluSayisi * 10;
+                }
+                <div class="mb-4">
+                    <label class="fw-bold mb-2">Doluluk Oranı:</label>
+                    <div class="progress" style="height:25px;">
+                        <div class="progress-bar bg-danger progress-bar-striped" style="width:@dolulukYuzde%;">%@dolulukYuzde DOLU</div>
+                    </div>
+                </div>
+                <ul class="list-group list-group-flush mb-4">
+                    <li class="list-group-item"><i class="fas fa-check text-success me-2"></i> Konforlu Yataklar</li>
+                    <li class="list-group-item"><i class="fas fa-check text-success me-2"></i> Merkezi Isıtma (Erzurum Soğuğuna Özel)</li>
+                    <li class="list-group-item"><i class="fas fa-check text-success me-2"></i> Ücretsiz Wi-Fi</li>
+                </ul>
+
+                @if (string.IsNullOrEmpty(Context.Session.GetString("KullaniciID")))
+                {
+                    <a href="/Home/Giris" class="btn btn-danger btn-lg w-100 shadow">Giriş Yap / Üye Ol</a>
+                }
+                else
+                {
+                    <a href="/Home/Rezervasyon" class="btn btn-danger btn-lg w-100 shadow">Hemen Rezervasyon Yap</a>
+                }
+            </div>
+        </div>
+    </div>
+
+    <div class="card border-0 shadow-lg rounded-4 overflow-hidden mb-5">
+        <div class="card-header bg-dark text-white text-center py-3">
+            <h3 class="mb-0">@baslik — Güncel Oda Çizelgesi</h3>
+        </div>
+        <div class="card-body bg-light p-4">
+            <div class="d-flex justify-content-center gap-4 mb-4 fw-bold">
+                <span class="text-success"><i class="fas fa-square"></i> MÜSAİT</span>
+                <span class="text-danger"><i class="fas fa-square"></i> DOLU</span>
+                <span class="text-warning"><i class="fas fa-square"></i> REZERVE</span>
+            </div>
+
+            <div class="row g-3">
+                @for (int i = baslangicNo; i < baslangicNo + 10; i++)
+                {
+                    var bilgi = odalar.ContainsKey(i.ToString()) ? odalar[i.ToString()] : null;
+                    <div class="col-md-2 col-6">
+                        @if (OdaDolu(i.ToString(), odalar))
+                        {
+                            <div class="@OdaRenk(i.ToString(), odalar) text-white text-center rounded-3 shadow-sm border border-3 border-white py-3 px-1" style="cursor:not-allowed; font-size:11px; line-height:1.5;">
+                                <div class="fw-bold fs-5">@i</div>
+                                @if (bilgi != null && !string.IsNullOrEmpty(bilgi.AdSoyad))
+                                {
+                                    <div>@bilgi.AdSoyad</div>
+                                    <div>@bilgi.TC</div>
+                                }
+                            </div>
+                        }
+                        else
+                        {
+                            <a href="/Home/Rezervasyon?odaNo=@i" class="text-decoration-none">
+                                <div class="@OdaRenk(i.ToString(), odalar) text-white text-center rounded-3 shadow-sm border border-3 border-white py-4" style="font-size:13px;">
+                                    <div class="fw-bold fs-5">@i</div>
+                                    <div>Müsait</div>
+                                </div>
+                            </a>
+                        }
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>

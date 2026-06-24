@@ -1,0 +1,173 @@
+@{
+    Layout = "_Layout";
+    var odalar = ViewBag.Odalar as Dictionary<string, RagnerHotel.Controllers.OdaBilgi>
+                 ?? new Dictionary<string, RagnerHotel.Controllers.OdaBilgi>();
+}
+
+@functions {
+    string OdaRenk(string odaNo, Dictionary<string, RagnerHotel.Controllers.OdaBilgi> odalar)
+    {
+        if (odalar.ContainsKey(odaNo))
+        {
+            var d = odalar[odaNo].Durum;
+            if (d == "Dolu") return "btn-danger";
+            if (d == "Rezerve") return "btn-warning";
+        }
+        return "btn-success";
+    }
+}
+
+<style>
+    .form-control, .form-select { border: 1px solid #dee2e6; padding: 0.75rem 1rem; }
+    .form-control:focus, .form-select:focus { border-color: #dc3545; box-shadow: 0 0 0 0.25rem rgba(220,53,69,.15); }
+    .oda-buton { transition: transform 0.2s; font-weight: 500; font-size: 11px; line-height: 1.3; }
+    .oda-buton:hover { transform: translateY(-3px); opacity: 0.9; }
+</style>
+
+@if (TempData["Basari"] != null) { <div class="alert alert-success text-center m-3">@TempData["Basari"]</div> }
+@if (ViewBag.Hata != null) { <div class="alert alert-danger text-center m-3">@ViewBag.Hata</div> }
+
+<div class="container mt-4 mb-5">
+    <div class="row justify-content-center">
+        <div class="col-md-9">
+            <div class="card shadow-lg border-0 rounded-4">
+                <div class="card-header bg-danger text-white text-center py-3 rounded-top-4">
+                    <h3 class="mb-0">Ragner Hotel RESEPSİYON Formu</h3>
+                </div>
+                <div class="card-body p-4">
+                    <form method="post" asp-action="ResepsiyonKaydet">
+                        <div class="mb-3">
+                            <label class="fw-bold">T.C. Kimlik Numarası</label>
+                            <input type="text" name="tcNo" class="form-control" placeholder="11 haneli TC numaranız" maxlength="11" oninput="this.value=this.value.replace(/[^0-9]/g,'')" required>
+                        </div>
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label class="fw-bold">Ad Soyad</label>
+                                <input type="text" name="adSoyad" class="form-control" placeholder="Müşteri adı soyadı" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="fw-bold">Telefon Numarası</label>
+                                <input type="tel" name="telefon" class="form-control" placeholder="05xx xxx xx xx">
+                            </div>
+                        </div>
+                        <div class="mb-4">
+                            <label class="fw-bold">E-Posta Adresi</label>
+                            <input type="email" name="email" class="form-control" placeholder="ornek@mail.com">
+                        </div>
+                        <div class="row mb-4">
+                            <div class="col-md-6">
+                                <label class="fw-bold">Giriş Tarihi</label>
+                                <input type="date" name="girisTarihi" class="form-control" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="fw-bold">Çıkış Tarihi</label>
+                                <input type="date" name="cikisTarihi" class="form-control" required>
+                            </div>
+                        </div>
+
+                        <div class="bg-light p-4 rounded-3 mb-4 border text-center">
+                            <label class="fw-bold mb-3 text-danger">Oda Tipi ve Oda Seçimi</label>
+                            <select class="form-select form-select-lg mb-4" id="tipSecici" onchange="odalarDok()">
+                                <option value="" selected disabled>Lütfen Seçiniz...</option>
+                                <option value="standart">Standart Oda</option>
+                                <option value="luks">Lüks Oda</option>
+                                <option value="premium">Premium Oda</option>
+                            </select>
+
+                            <div id="listeKonteyner" class="d-none">
+                                <div class="mb-3 small fw-bold">
+                                    <span class="text-success me-2">&#9679; Müsait</span>
+                                    <span class="text-danger me-2">&#9679; Dolu</span>
+                                    <span class="text-warning">&#9679; Rezerve</span>
+                                </div>
+
+                                <div id="div-standart" class="oda-grubu d-none">
+                                    <div class="row g-2">
+                                        @for (int i = 101; i <= 110; i++)
+                                        {
+                                            var bilgi = odalar.ContainsKey(i.ToString()) ? odalar[i.ToString()] : null;
+                                            <div class="col-md-2 col-4">
+                                                <button type="button" class="btn @OdaRenk(i.ToString(), odalar) w-100 py-2 oda-buton" onclick="sec(this, @i)">
+                                                    @i
+                                                    @if (bilgi != null && !string.IsNullOrEmpty(bilgi.AdSoyad))
+                                                    {
+                                                        <br><span>@bilgi.AdSoyad</span>
+                                                        <br><span>@bilgi.TC</span>
+                                                    }
+                                                </button>
+                                            </div>
+                                        }
+                                    </div>
+                                </div>
+
+                                <div id="div-luks" class="oda-grubu d-none">
+                                    <div class="row g-2">
+                                        @for (int i = 201; i <= 210; i++)
+                                        {
+                                            var bilgi = odalar.ContainsKey(i.ToString()) ? odalar[i.ToString()] : null;
+                                            <div class="col-md-2 col-4">
+                                                <button type="button" class="btn @OdaRenk(i.ToString(), odalar) w-100 py-2 oda-buton" onclick="sec(this, @i)">
+                                                    @i
+                                                    @if (bilgi != null && !string.IsNullOrEmpty(bilgi.AdSoyad))
+                                                    {
+                                                        <br><span>@bilgi.AdSoyad</span>
+                                                        <br><span>@bilgi.TC</span>
+                                                    }
+                                                </button>
+                                            </div>
+                                        }
+                                    </div>
+                                </div>
+
+                                <div id="div-premium" class="oda-grubu d-none">
+                                    <div class="row g-2">
+                                        @for (int i = 301; i <= 310; i++)
+                                        {
+                                            var bilgi = odalar.ContainsKey(i.ToString()) ? odalar[i.ToString()] : null;
+                                            <div class="col-md-2 col-4">
+                                                <button type="button" class="btn @OdaRenk(i.ToString(), odalar) w-100 py-2 oda-buton" onclick="sec(this, @i)">
+                                                    @i
+                                                    @if (bilgi != null && !string.IsNullOrEmpty(bilgi.AdSoyad))
+                                                    {
+                                                        <br><span>@bilgi.AdSoyad</span>
+                                                        <br><span>@bilgi.TC</span>
+                                                    }
+                                                </button>
+                                            </div>
+                                        }
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <input type="hidden" name="odaNo" id="odaNoHidden" value="">
+                        <div class="alert alert-secondary text-center py-3">
+                            <strong>SEÇİLEN ODA:</strong>
+                            <span id="secilenOdaEtiket" class="badge bg-warning text-dark fs-6 ms-2 px-3 py-2">Lütfen seçim yapın</span>
+                        </div>
+
+                        <button type="submit" class="btn btn-danger btn-lg w-100 mt-2 py-3 fw-bold shadow-sm">
+                            RESEPSİYONU KAYDET
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function odalarDok() {
+        var secim = document.getElementById("tipSecici").value;
+        document.getElementById("listeKonteyner").classList.remove("d-none");
+        document.querySelectorAll(".oda-grubu").forEach(d => d.classList.add("d-none"));
+        var hedef = document.getElementById("div-" + secim);
+        if (hedef) hedef.classList.remove("d-none");
+    }
+    function sec(btn, no) {
+        document.getElementById("secilenOdaEtiket").innerText = "Oda " + no;
+        document.getElementById("odaNoHidden").value = no;
+        document.querySelectorAll(".oda-buton").forEach(b => b.classList.remove("btn-dark"));
+        btn.classList.add("btn-dark");
+    }
+</script>
